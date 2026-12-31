@@ -412,7 +412,7 @@ def analyze_resume(resume_text: str, job_description: str) -> Dict[str, Any]:
     total = round(min(100.0, max(0.0, kw_score + tfidf_score + section_score + fmt_score)), 1)
 
     if total >= 80:
-        status_label, status_color = "Strong Match", "#10B981"
+        status_label, status_color = "Strong Match", "#F472B6"
     elif total >= 60:
         status_label, status_color = "Moderate Match", "#F59E0B"
     else:
@@ -457,7 +457,7 @@ def inject_custom_css() -> None:
             color: #F1F5F9;
         }
         .stApp {
-            background: radial-gradient(circle at top right, rgba(16, 185, 129, 0.08), transparent 40%),
+            background: radial-gradient(circle at top right, rgba(244, 114, 182, 0.08), transparent 40%),
                         #0B0F14;
         }
         .block-container {
@@ -466,8 +466,8 @@ def inject_custom_css() -> None:
             padding-bottom: 3rem;
         }
         .ats-card {
-            background: #111820;
-            border: 1px solid #1E293B;
+            background: #1E1840;
+            border: 1px solid #3B2F6B;
             border-radius: 16px;
             padding: 1.4rem 1.6rem;
             margin-bottom: 1rem;
@@ -495,9 +495,9 @@ def inject_custom_css() -> None:
             margin-top: 0.5rem;
         }
         .chip-match {
-            background: rgba(16, 185, 129, 0.14);
-            color: #6EE7B7;
-            border: 1px solid rgba(16, 185, 129, 0.35);
+            background: rgba(244, 114, 182, 0.14);
+            color: #F9A8D4;
+            border: 1px solid rgba(244, 114, 182, 0.35);
             padding: 0.25rem 0.7rem;
             border-radius: 999px;
             font-size: 0.82rem;
@@ -517,7 +517,7 @@ def inject_custom_css() -> None:
             justify-content: space-between;
             align-items: center;
             padding: 0.42rem 0;
-            border-bottom: 1px solid #1E293B;
+            border-bottom: 1px solid #3B2F6B;
             font-size: 0.9rem;
         }
         .check-row:last-child { border-bottom: none; }
@@ -530,10 +530,39 @@ def inject_custom_css() -> None:
             padding: 0.55rem 1.25rem;
         }
         div.stButton > button[kind="primary"]:hover {
-            background: #10B981;
+            background: #F472B6;
             color: #0B0F14;
         }
         .tabular { font-variant-numeric: tabular-nums; }
+        
+        .stApp {
+            background: radial-gradient(circle at top left, rgba(236,72,153,.22), transparent 45%),
+                        radial-gradient(circle at bottom right, rgba(99,102,241,.25), transparent 50%),
+                        #140F2D !important;
+        }
+        header[data-testid="stHeader"] { background: transparent; }
+        .ats-card {
+            background: rgba(255,255,255,.06);
+            border: 1px solid rgba(196,181,253,.25);
+            border-radius: 22px;
+            box-shadow: 0 8px 28px rgba(0,0,0,.25);
+        }
+        div.stButton > button, div.stDownloadButton > button {
+            width: 100%;
+            border-radius: 999px !important;
+            border: 1px solid rgba(244,114,182,.5);
+            padding: .7rem 1.2rem;
+        }
+        div.stButton > button[kind="primary"], div.stButton > button[kind="primary"]:hover {
+            background: linear-gradient(90deg,#8B5CF6,#EC4899);
+            color: #fff;
+            border: none;
+            box-shadow: 0 6px 20px rgba(236,72,153,.4);
+        }
+        [data-testid="stFileUploaderDropzone"], .stTextArea textarea {
+            background: rgba(255,255,255,.07) !important;
+            border-radius: 18px !important;
+        }
         </style>
         """,
         unsafe_allow_html=True,
@@ -623,7 +652,7 @@ def render_results(result: Dict[str, Any], raw_text: str) -> None:
             unsafe_allow_html=True,
         )
     with kw_right:
-        chips = "".join(f'<span class="chip-miss">{k}</span>' for k in result["missing_keywords"]) or "<span style='color:#6EE7B7;'>None missing — great coverage!</span>"
+        chips = "".join(f'<span class="chip-miss">{k}</span>' for k in result["missing_keywords"]) or "<span style='color:#F9A8D4;'>None missing — great coverage!</span>"
         st.markdown(
             f'<div class="ats-card"><strong>Missing Keywords ({len(result["missing_keywords"])})</strong><div class="chip-wrap">{chips}</div></div>',
             unsafe_allow_html=True,
@@ -633,14 +662,14 @@ def render_results(result: Dict[str, Any], raw_text: str) -> None:
     sec_col, fmt_col = st.columns(2, gap="medium")
     with sec_col:
         rows = "".join(
-            f'<div class="check-row"><span>{k}</span><span style="color:{"#10B981" if v else "#F43F5E"};font-weight:600;">{"✓ Pass" if v else "✗ Missing"}</span></div>'
+            f'<div class="check-row"><span>{k}</span><span style="color:{"#F472B6" if v else "#F43F5E"};font-weight:600;">{"✓ Pass" if v else "✗ Missing"}</span></div>'
             for k, v in result["sections"].items()
         )
         st.markdown(f'<div class="ats-card"><strong>Section & Structure Checklist</strong><div style="margin-top:0.5rem;">{rows}</div></div>', unsafe_allow_html=True)
 
     with fmt_col:
         rows = "".join(
-            f'<div class="check-row"><span>{k}</span><span style="color:{"#10B981" if v else "#F59E0B"};font-weight:600;">{"✓ Pass" if v else "! Check"}</span></div>'
+            f'<div class="check-row"><span>{k}</span><span style="color:{"#F472B6" if v else "#F59E0B"};font-weight:600;">{"✓ Pass" if v else "! Check"}</span></div>'
             for k, v in result["formatting"].items()
         )
         st.markdown(f'<div class="ats-card"><strong>Contact & Formatting Checklist</strong><div style="margin-top:0.5rem;">{rows}</div></div>', unsafe_allow_html=True)
@@ -680,7 +709,7 @@ def main() -> None:
         st.markdown(
             """
             <h1 style="margin:0;font-size:2rem;font-weight:800;letter-spacing:-0.02em;">
-                Mini ATS <span style="color:#10B981;">Resume Checker</span>
+                Mini ATS <span style="color:#F472B6;">Resume Checker</span>
             </h1>
             <p style="color:#94A3B8;margin-top:0.25rem;margin-bottom:1.25rem;font-size:0.95rem;">
                 Single-file Python & Streamlit resume analyzer with keyword matching, TF-IDF similarity, and instant feedback.
