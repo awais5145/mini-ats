@@ -706,10 +706,7 @@ def render_results(result: Dict[str, Any], raw_text: str) -> None:
         st.text_area("Parsed text seen by the ATS:", value=raw_text, height=240, disabled=True, label_visibility="collapsed")
 
 
-def main() -> None:
-    st.set_page_config(page_title="Mini ATS Resume Checker", page_icon="📄", layout="wide")
-    inject_custom_css()
-
+def analyzer_page() -> None:
     if "jd_text" not in st.session_state:
         st.session_state["jd_text"] = ""
     if "sample_resume" not in st.session_state:
@@ -777,6 +774,73 @@ def main() -> None:
             st.error(str(err))
         except Exception as err:
             st.error(f"Unexpected error while analyzing: {err}")
+
+
+JOBS = {
+    "🐍 Python Developer": "Python developer. Skills: Python, SQL, Git, GitHub, REST APIs, JSON, Docker, Linux, debugging, unit testing, documentation.",
+    "🌐 Web Developer": "Web developer. Skills: HTML, CSS, JavaScript, TypeScript, React, Node.js, Git, GitHub, REST APIs, MongoDB, Tailwind CSS.",
+    "📊 Data Analyst": "Data analyst. Skills: Python, SQL, pandas, NumPy, matplotlib, data analysis, CSV, MySQL, documentation.",
+    "🤖 AI / ML Intern": "AI intern. Skills: Python, machine learning, deep learning, NLP, scikit-learn, TensorFlow, PyTorch, pandas, NumPy, Git.",
+    "🛡️ Cyber Security": "Cyber security intern. Skills: cybersecurity, networking, cryptography, OWASP, Linux, Python, bash, documentation.",
+}
+PAGES = ["🏠 Home", "🔍 Analyze", "💼 Jobs", "📝 Builder", "📚 Guide"]
+
+
+def go(page: str, jd: str = "") -> None:
+    st.session_state["page"] = page
+    if jd:
+        st.session_state["jd_text"] = jd
+
+
+def home_page() -> None:
+    st.markdown('<div class="hero"><h1>✨ Mini ATS Pro</h1><p>Analyze, build and improve your resume in one place.</p></div>', unsafe_allow_html=True)
+    cols = st.columns(3)
+    for col, (big, small) in zip(cols, [("100", "Point score"), ("5", "Job templates"), ("3", "File types")]):
+        col.metric(small, big)
+    st.button("🚀 Check my resume", type="primary", on_click=go, args=("🔍 Analyze",))
+    st.button("💼 Browse job templates", on_click=go, args=("💼 Jobs",))
+    st.button("📝 Build a new resume", on_click=go, args=("📝 Builder",))
+
+
+def jobs_page() -> None:
+    st.subheader("💼 Job Library")
+    for title, jd in JOBS.items():
+        with st.expander(title):
+            st.write(jd)
+            st.button("Use this job", key=title, on_click=go, args=("🔍 Analyze", jd))
+
+
+def builder_page() -> None:
+    st.subheader("📝 Resume Builder")
+    name = st.text_input("Full name")
+    contact = st.text_input("Email, phone, GitHub / LinkedIn")
+    parts = {h: st.text_area(h) for h in ["Summary", "Education", "Skills", "Projects", "Experience"]}
+    if name:
+        text = f"{name}\n{contact}\n\n" + "\n\n".join(f"{h}\n{v}" for h, v in parts.items() if v)
+        st.download_button("⬇️ Download resume (.txt)", text, file_name="my_resume.txt")
+    else:
+        st.info("Apna naam likhein, phir download button aayega.")
+
+
+def guide_page() -> None:
+    st.subheader("📚 Resume Guide")
+    tips = ["Email and phone at the top", "Clear headings: Education, Skills, Projects",
+            "Bullet points for projects", "Real numbers, e.g. 30 users", "200 to 1,200 words",
+            "Keywords from the job, only if true"]
+    done = sum(st.checkbox(t, key=t) for t in tips)
+    st.progress(done / len(tips))
+    st.write(f"**{done}/{len(tips)}** done")
+    with st.expander("How is the score calculated?"):
+        st.write("Keywords 45, TF-IDF similarity 25, Sections 15, Contact and formatting 15.")
+
+
+def main() -> None:
+    st.set_page_config(page_title="Mini ATS Pro", page_icon="📄", layout="wide")
+    inject_custom_css()
+    st.session_state.setdefault("jd_text", "")
+    page = st.radio("Menu", PAGES, key="page", horizontal=True, label_visibility="collapsed")
+    {PAGES[0]: home_page, PAGES[1]: analyzer_page, PAGES[2]: jobs_page,
+     PAGES[3]: builder_page, PAGES[4]: guide_page}[page]()
 
 
 if __name__ == "__main__":
