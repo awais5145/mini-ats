@@ -563,6 +563,18 @@ def inject_custom_css() -> None:
             background: rgba(255,255,255,.07) !important;
             border-radius: 18px !important;
         }
+        
+        #MainMenu, footer, [data-testid="stToolbar"] { visibility: hidden; }
+        .hero { padding:1.6rem; border-radius:26px; margin-bottom:1rem;
+                background:linear-gradient(135deg,#7C3AED,#DB2777); box-shadow:0 12px 34px rgba(219,39,119,.35); }
+        .hero h1 { margin:0; padding:0; font-size:2rem; color:#fff; }
+        .hero p { margin:.5rem 0 0; color:#FCE7F3; }
+        .tags span { display:inline-block; margin:.8rem .4rem 0 0; padding:.3rem .8rem; border-radius:999px;
+                     background:rgba(255,255,255,.18); color:#fff; font-size:.8rem; }
+        .ring { width:170px; height:170px; border-radius:50%; margin:.8rem auto;
+                display:flex; align-items:center; justify-content:center; }
+        .ring div { width:136px; height:136px; border-radius:50%; background:#1E1840;
+                    display:flex; align-items:center; justify-content:center; font-size:2.8rem; font-weight:800; }
         </style>
         """,
         unsafe_allow_html=True,
@@ -622,7 +634,7 @@ def render_results(result: Dict[str, Any], raw_text: str) -> None:
                 <div style="color:#94A3B8;font-size:0.82rem;text-transform:uppercase;letter-spacing:0.08em;font-weight:600;">
                     Overall ATS Score
                 </div>
-                <div class="hero-score" style="color:{color};">{score:.0f}<span style="font-size:1.5rem;color:#64748B;">/100</span></div>
+                <div class="ring" style="background:conic-gradient({color} {score}%, #3B2F6B 0);"><div style="color:{color};">{score:.0f}</div></div>
                 <div class="status-pill" style="color:{color};background:{color}1A;margin-top:0.5rem;">{status}</div>
                 <div style="color:#64748B;font-size:0.82rem;margin-top:0.75rem;" class="tabular">
                     {result['word_count']} words parsed
@@ -707,14 +719,9 @@ def main() -> None:
     h_left, h_right = st.columns([3.2, 1])
     with h_left:
         st.markdown(
-            """
-            <h1 style="margin:0;font-size:2rem;font-weight:800;letter-spacing:-0.02em;">
-                Mini ATS <span style="color:#F472B6;">Resume Checker</span>
-            </h1>
-            <p style="color:#94A3B8;margin-top:0.25rem;margin-bottom:1.25rem;font-size:0.95rem;">
-                Single-file Python & Streamlit resume analyzer with keyword matching, TF-IDF similarity, and instant feedback.
-            </p>
-            """,
+            '''<div class="hero"><h1>✨ Mini ATS Resume Checker</h1>
+            <p>Check how well your resume matches a job in seconds.</p>
+            <div class="tags"><span>🎯 Keyword match</span><span>📊 Score out of 100</span><span>💡 Smart tips</span></div></div>''',
             unsafe_allow_html=True,
         )
     with h_right:
